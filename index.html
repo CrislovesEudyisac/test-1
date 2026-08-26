@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthALL V13.8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f7fb;color:#172033}
+header{background:#155eef;color:#fff;padding:20px 16px;position:sticky;top:0;z-index:10}
+h1{margin:0 0 4px}.sub{opacity:.9;font-size:13px}
+nav{display:flex;gap:7px;margin-top:14px;overflow:auto}nav button{border:0;border-radius:10px;padding:10px 13px;background:#ffffff22;color:#fff;font-weight:800;white-space:nowrap;cursor:pointer}nav button.active{background:#fff;color:#155eef}
+main{max-width:920px;margin:auto;padding:16px}.screen{display:none}.screen.active{display:block}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #0000000a}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+button.action{border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;background:#155eef;color:#fff}
+button.secondary{background:#eef2ff;color:#173b9b}.maps{background:#087f5b!important;color:#fff!important}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:110px}.muted{color:#64748b;font-size:13px}.small{font-size:12px}.badge{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800}.green{background:#dcfce7;color:#166534}.yellow{background:#fef3c7;color:#92400e}.red{background:#fee2e2;color:#991b1b}
+.chip{display:inline-block;background:#eef2ff;color:#3730a3;padding:5px 8px;border-radius:8px;font-size:12px;margin:3px}.warning{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:12px}.success{background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:12px}
+.hero{background:linear-gradient(135deg,#eff6ff,#ecfeff)}.hospital{border-left:4px solid #155eef}.stale{border-left-color:#d97706}
+footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}.modal.show{display:flex}.modal .sheet{position:relative}.modal .modal.show{pointer-events:auto}.modal .sheet{pointer-events:auto}.close{position:absolute;right:14px;top:14px;z-index:30;cursor:pointer;pointer-events:auto}.modal.show .sheet{pointer-events:auto}.sheet{background:#fff;width:min(920px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}.close{float:right;border:0;border-radius:50%;width:34px;height:34px;font-size:20px}
+.ai-choice{border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;text-align:left;font-weight:700;width:100%;margin:5px 0;cursor:pointer}.ai-choice:hover{background:#f8fafc}
+@media(max-width:600px){main{padding:10px}}
+
+/* Final HealthALL interface polish */
+:root{--ink:#172033;--muted:#667085;--line:#dfe5ec;--panel:#ffffff;--bg:#f5f7fa;--accent:#174ea6}
+body{background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px 18px}
+header h1{letter-spacing:-.5px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav button{font-weight:600}
+.card{border:1px solid var(--line);box-shadow:0 2px 8px rgba(16,24,40,.04);border-radius:14px}
+.action{border-radius:9px;font-weight:600}
+.action.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.badge{font-size:11px;letter-spacing:.35px;font-weight:800;padding:5px 9px;border-radius:999px}
+.phone-list{display:grid;gap:8px;margin-top:10px}
+.phone-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+.phone-row .call{min-width:72px;text-align:center;text-decoration:none}
+.contact-card{margin-top:14px;background:#fafbfc}
+.notice{border-radius:10px}
+
+/* V13.8 staff dashboard */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.staff-kpi{padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}.staff-kpi .value{font-size:24px;font-weight:850;margin-top:4px}.staff-section{margin-top:14px}.staff-section h3{margin:0 0 10px}.staff-status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:850}.status-accepting{background:#dcfce7;color:#166534}.status-limited{background:#fef3c7;color:#92400e}.status-full{background:#fee2e2;color:#991b1b}.status-unknown{background:#e2e8f0;color:#475569}.staff-table{width:100%;border-collapse:collapse}.staff-table th,.staff-table td{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;font-size:13px;vertical-align:top}.staff-table th{color:#64748b;font-weight:750}.staff-note{font-size:12px;color:#64748b}.staff-actions{display:flex;gap:8px;flex-wrap:wrap}.staff-preview{border:1px dashed #cbd5e1;border-radius:14px;padding:14px;background:#fff}.staff-alert{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:12px}.staff-muted{color:#64748b;font-size:13px}
+</style>
+
+<style id="professional-final-ui">
+:root{
+  --green:#16865b;
+  --green-dark:#0f6846;
+  --green-deep:#0b4f38;
+  --green-soft:#eaf7f1;
+  --green-pale:#f4fbf7;
+  --ink:#183128;
+  --muted:#64756d;
+  --border:#dce9e2;
+  --surface:#ffffff;
+  --page:#f4f8f6;
+  --amber:#9a6700;
+  --amber-soft:#fff8e5;
+  --red:#b42318;
+  --red-soft:#fff1ef;
+  --shadow:0 5px 18px rgba(15,104,70,.07);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  line-height:1.5;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{
+  background:linear-gradient(135deg,#fff 0%,#f5fbf8 100%);
+  border-bottom:1px solid var(--border);
+  padding:25px 22px 21px;
+}
+header:before{
+  content:"";display:block;width:54px;height:4px;background:var(--green);
+  border-radius:3px;margin-bottom:14px;
+}
+header h1{
+  color:var(--green-deep);font-size:30px;line-height:1.1;
+  letter-spacing:-.6px;margin:0 0 6px;font-weight:800;
+}
+header .subtitle,header .sub{color:var(--muted);font-size:14px;margin:0}
+nav{
+  display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--border);
+  padding:0 12px;position:sticky;top:0;z-index:20;
+}
+nav button{
+  appearance:none;border:0;background:transparent;color:#62736b;
+  padding:13px 16px;font-size:13px;font-weight:700;
+  border-bottom:3px solid transparent;cursor:pointer;
+}
+nav button.active{color:var(--green-dark);border-bottom-color:var(--green)}
+main{padding:26px 0 42px}
+.screen h2{color:var(--green-deep);font-size:23px;margin:0 0 7px;letter-spacing:-.25px}
+.card{
+  background:#fff;border:1px solid var(--border);border-radius:13px;
+  box-shadow:var(--shadow);padding:18px;margin:12px 0;
+}
+.row{gap:14px}
+.row h3{color:var(--green-deep);font-size:16px;margin:0;font-weight:750}
+.muted{color:var(--muted)}
+.badge{
+  border:1px solid currentColor;background:#fff;border-radius:999px;
+  padding:4px 9px;font-size:10px;line-height:1.2;letter-spacing:.45px;font-weight:800;
+}
+.badge.green{color:#147a50;background:var(--green-soft)}
+.badge.yellow{color:var(--amber);background:var(--amber-soft)}
+.badge.red{color:var(--red);background:var(--red-soft)}
+.service{
+  display:inline-block;border:1px solid #d5e7de;background:var(--green-pale);
+  color:#416057;border-radius:999px;padding:3px 8px;margin:3px 4px 3px 0;font-size:11px;
+}
+.action{
+  appearance:none;border:1px solid var(--green-dark);border-radius:8px;
+  background:var(--green);color:#fff;padding:9px 14px;font-size:12px;
+  font-weight:700;cursor:pointer;text-decoration:none;
+}
+.action:hover{background:var(--green-dark)}
+.action.secondary{background:#fff;color:var(--green-dark);border-color:#b9d7ca}
+.action.secondary:hover{background:var(--green-pale)}
+input,textarea,select{
+  width:100%;border:1px solid #cdded6;border-radius:8px;background:#fff;
+  color:var(--ink);padding:10px 11px;font:inherit;font-size:13px;outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--green);box-shadow:0 0 0 3px rgba(22,134,91,.10);
+}
+label{display:block;color:#365047;font-size:12px;font-weight:700;margin:12px 0 6px}
+.notice{
+  border:1px solid #c9e3d6;border-left:4px solid var(--green);
+  background:var(--green-soft);color:#315549;border-radius:8px;padding:11px 13px;
+}
+.danger{
+  border:1px solid #efc7c2;border-left:4px solid var(--red);
+  background:var(--red-soft);color:#6f241d;border-radius:8px;padding:11px 13px;
+}
+.success{
+  border:1px solid #bfdfcc;border-left:4px solid var(--green);
+  background:var(--green-soft);color:#205c3f;border-radius:8px;padding:10px 12px;
+}
+.map{border:1px solid var(--border);border-radius:10px;background:#edf7f2;overflow:hidden}
+.phone-list{display:grid;gap:8px;margin-top:10px}
+.phone-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;background:#fbfdfc;border:1px solid var(--border);border-radius:8px;
+}
+.phone-row .call{min-width:70px;text-align:center}
+.contact-card{background:#f8fcfa;box-shadow:none}
+.modal{background:rgba(12,51,36,.42);backdrop-filter:blur(2px)}
+.sheet{border-radius:14px;border:1px solid var(--border);box-shadow:0 18px 50px rgba(10,50,35,.20)}
+.close{border:1px solid #cbded4!important;background:#fff!important;color:#365047!important;border-radius:7px!important}
+footer{border-top:1px solid var(--border);background:#fff;color:#71837b;font-size:11px;padding:16px 18px}
+.auth-card{max-width:520px;margin:0 auto}
+.auth-header{padding-bottom:4px}
+.account-badge{display:inline-block;border:1px solid #b9dccc;background:var(--green-soft);color:var(--green-dark);border-radius:999px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.verify-panel{border:1px solid #c9e3d6;background:#f7fcf9;border-radius:10px;padding:14px;margin-top:14px}
+.verify-panel h3{color:var(--green-deep);margin:0 0 5px;font-size:15px}
+.verification-list{display:grid;gap:8px;margin-top:10px}
+.verification-item{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border:1px solid var(--border);border-radius:9px;padding:11px 12px;background:#fff;
+}
+.verification-item .name{font-weight:700;color:#29483c}
+.status-pending{color:var(--amber);font-size:11px;font-weight:800}
+.status-verified{color:var(--green-dark);font-size:11px;font-weight:800}
+@media(max-width:680px){
+  .wrap{padding:0 12px}header{padding:22px 16px 18px}header h1{font-size:26px}
+  nav{overflow-x:auto;padding:0 4px}nav button{white-space:nowrap;padding:12px 11px}
+  main{padding-top:20px}.card{padding:15px}.row{align-items:flex-start}
+}
+</style>>
+
+
+<style id="final-location-info-polish">
+.info-button{margin-top:8px}
+#healthallInfoModal .sheet{animation:healthallInfoIn .16s ease-out}
+@keyframes healthallInfoIn{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<style id="healthall-v13-redesign">
+:root{
+ --g900:#0b4f38;--g800:#0e6849;--g700:#16865b;--g600:#1d9a69;--g100:#e8f6ef;--g50:#f4fbf7;
+ --ink:#173329;--muted:#687b73;--line:#dce8e2;--surface:#fff;--page:#f2f7f4;
+ --amber:#8b6500;--amber-bg:#fff8df;--red:#a33a32;--red-bg:#fff1ef;
+ --shadow:0 8px 30px rgba(17,76,52,.07);--shadow-sm:0 2px 12px rgba(17,76,52,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-size:14px;line-height:1.55;
+}
+body:before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--g900),var(--g600),#7ac7a7)}
+header{
+ position:relative;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:28px 22px 0;
+ box-shadow:0 2px 14px rgba(17,76,52,.04);z-index:30;
+}
+header:before{content:none}
+header h1{margin:0;color:var(--g900);font-size:32px;line-height:1.1;letter-spacing:-.8px;font-weight:850}
+header .sub{margin:8px 0 22px;color:var(--muted);font-size:13px;max-width:720px}
+nav{
+ display:flex;gap:2px;max-width:1060px;margin:0 auto;background:transparent;border:0;padding:0;overflow-x:auto;
+ scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+ flex:0 0 auto;appearance:none;border:0;border-bottom:3px solid transparent;background:transparent;color:#63766e;
+ padding:14px 18px 12px;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap;
+}
+nav button:hover{color:var(--g800);background:var(--g50)}
+nav button.active{color:var(--g900);border-bottom-color:var(--g700);background:var(--g50)}
+main{max-width:1060px;margin:0 auto;padding:28px 18px 54px}
+.screen{display:none}.screen.active{display:block}
+.screen:before{content:"";display:block}
+.screen h2{margin:0;color:var(--g900);font-size:24px;letter-spacing:-.35px;font-weight:800}
+.card{
+ background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 14px;
+ box-shadow:var(--shadow-sm);
+}
+.hero{
+ background:linear-gradient(135deg,#ffffff 0%,#f4fbf7 100%);border-color:#cfe4d9;padding:24px;
+}
+.hero h2{font-size:26px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.grid{gap:12px}
+.grid>.action,.grid>button{min-height:44px}
+input,select,textarea{
+ width:100%;border:1px solid #cbdcd4;border-radius:11px;background:#fff;color:var(--ink);
+ padding:12px 13px;font:inherit;font-size:13px;outline:none;transition:.15s ease;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--g600);box-shadow:0 0 0 3px rgba(29,154,105,.10)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;margin:12px 0 6px;color:#38564b;font-size:12px;font-weight:750}
+button.action,.action{
+ appearance:none;border:1px solid var(--g700);border-radius:10px;background:var(--g700);color:#fff;
+ padding:10px 14px;font-size:12px;font-weight:750;cursor:pointer;text-decoration:none;transition:.15s ease;
+}
+button.action:hover,.action:hover{background:var(--g800);border-color:var(--g800);transform:translateY(-1px)}
+button.action.secondary,.action.secondary{background:#fff;color:var(--g800);border-color:#b9d7ca}
+button.action.secondary:hover,.action.secondary:hover{background:var(--g50)}
+.maps{background:var(--g800)!important;color:#fff!important}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.badge{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:999px;padding:5px 9px;font-size:10px;line-height:1.1;letter-spacing:.45px;font-weight:850;background:#fff}
+.badge.green{color:#14764f;background:var(--g100)}
+.badge.yellow{color:var(--amber);background:var(--amber-bg)}
+.badge.red{color:var(--red);background:var(--red-bg)}
+.chip,.service{display:inline-block;border:1px solid #d2e6dc;background:var(--g50);color:#46645a;border-radius:999px;padding:4px 9px;margin:3px 4px 3px 0;font-size:11px}
+.notice,.success,.warning,.danger{border-radius:11px;padding:12px 14px}
+.notice{border:1px solid #c7e2d4;border-left:4px solid var(--g600);background:var(--g100);color:#2f5949}
+.success{border:1px solid #c7e2d4;border-left:4px solid var(--g600);background:var(--g50);color:#2f5949}
+.warning{border:1px solid #ead9a6;border-left:4px solid #b48718;background:var(--amber-bg);color:#695315}
+.danger{border:1px solid #edc9c4;border-left:4px solid var(--red);background:var(--red-bg);color:#6f2b24}
+.hospital{border-left:4px solid var(--g600);padding:20px}
+.hospital:hover{box-shadow:var(--shadow);border-color:#c7ddd3}
+.hospital h3{margin:0;color:var(--g900);font-size:17px;letter-spacing:-.2px}
+.hospital .action.secondary{margin-top:6px}
+.phone-list{display:grid;gap:9px;margin-top:10px}
+.phone-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfdfc}
+.phone-row .call{min-width:70px;text-align:center}
+.contact-card{background:#fbfdfc}
+.auth-card{max-width:760px;margin:0 auto}
+.auth-header{padding-bottom:4px}
+.account-badge{display:inline-flex;align-items:center;border:1px solid #c4ddd1;background:var(--g50);color:var(--g800);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.5px;font-weight:850}
+.verify-panel{margin-top:18px;padding:16px;border:1px solid #cfe4d9;border-radius:13px;background:var(--g50)}
+.verify-panel h3{margin:0 0 5px;color:var(--g900)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#patient .card:first-child .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#patient .card:first-child .grid button{width:100%}
+#healthallLocationMessage{grid-column:1/-1;margin-top:-4px!important}
+#locationMsg{margin-top:14px!important}
+#hospitalList{margin-top:14px}
+#hospitalList:empty{display:none}
+#emergencyHospitalContacts .card{margin-bottom:10px}
+.emergency-section-title{margin:0 0 6px}
+.emergency-note{font-size:13px;color:#64748b;margin:0 0 14px}
+.emergency-group{border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:14px;background:#fff}
+.emergency-card{border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:10px}
+.emergency-card h3{margin:0 0 4px}
+.emergency-meta{font-size:13px;color:#64748b;margin-bottom:10px}
+.emergency-call{width:100%;text-align:left}
+
+#assistant .hero{max-width:900px;margin:0 auto 14px}
+#aiResult{max-width:900px;margin:0 auto}
+footer{max-width:1060px;margin:0 auto;padding:18px;color:var(--muted);font-size:11px;text-align:center;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(7,38,26,.48);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.sheet{background:#fff;width:min(780px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:24px;box-shadow:0 -10px 40px rgba(7,38,26,.16)}
+.close{position:absolute;right:16px;top:16px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--g800);font-size:18px;cursor:pointer;z-index:5}
+.close:hover{background:var(--g50)}
+.sheet h2{color:var(--g900)}
+.ai-choice{border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;text-align:left;font-weight:700;width:100%;margin:5px 0;cursor:pointer;color:var(--ink)}
+.ai-choice:hover{background:var(--g50);border-color:#b9d7ca}
+@media(max-width:720px){
+ header{padding:22px 16px 0}.wrap{padding:0 14px}main{padding:18px 10px 40px}
+ header h1{font-size:28px}header .sub{margin-bottom:15px}
+ nav button{padding:13px 14px;font-size:12px}
+ #patient .card:first-child .grid{grid-template-columns:1fr}
+ .hero{padding:19px}.card{padding:16px}.hospital{padding:17px}
+ .row{align-items:flex-start}.row>.badge{margin-left:auto}
+ .sheet{padding:20px 16px;border-radius:18px 18px 0 0}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>HealthALL</h1>
+<div class="sub">Hospital status information • preliminary care guidance • emergency contacts</div>
+<nav>
+<button type="button" class="tab active" data-screen="patient">Find Care</button>
+<button type="button" class="tab" data-screen="staff">Hospital Staff</button>
+<button type="button" class="tab" data-screen="assistant">AI Assistant</button><button type="button" class="tab" data-screen="emergency">Emergency</button>
+</nav>
+</header>
+
+<main>
+<section id="patient" class="screen active">
+<div class="card hero">
+<h2>Find hospital information</h2>
+<p class="muted">HealthALL can use your <b>real device location</b> to calculate nearby-hospital distances.</p>
+<div class="grid">
+<button type="button" class="action" onclick="findNearby()">Refresh hospital list</button>
+<button type="button" class="action secondary" onclick="healthallMyLocation()">Use my real location</button><div id="healthallLocationMessage" class="muted" style="font-size:12px;margin-top:8px">Location has not been detected yet. Tap “Use my real location” to begin.</div>
+<button class="action secondary" onclick="showLocation()">Change location</button>
+</div>
+<div id="locationMsg" class="success" style="margin-top:10px">📍 Your location has not been detected yet. HealthALL will use your real device location to find nearby hospitals.</div>
+<div id="locationUpdated" style="display:none;margin-top:10px;padding:12px 14px;border-radius:14px;background:#ecfdf3;border:1px solid #bbf7d0;color:#166534;font-weight:700"></div>
+<div id="locationDetails" class="muted" style="display:none;margin-top:7px;font-size:12px"></div>
+</div>
+
+<div class="card">
+<div class="grid">
+<input id="search" placeholder="Search hospital or service..." oninput="renderHospitals()">
+<select id="filter" onchange="renderHospitals()"><option value="all">All availability</option><option value="accepting">Accepting</option><option value="limited">Limited</option><option value="full">Full</option></select>
+</div>
+</div>
+<div id="hospitalList"></div>
+</section>
+
+<section id="staff" class="screen">
+<div id="staffAuth" class="card auth-card">
+  <div class="auth-header">
+    <span class="account-badge">HOSPITAL STAFF PORTAL</span>
+    <h3 style="margin:10px 0 4px;color:var(--green-deep)">Staff account</h3>
+    <p class="muted" style="margin:0 0 12px">Create a demonstration staff account or sign in to access hospital status management.</p>
+  </div>
+
+  <div id="authLogin">
+    <label>Email address</label>
+    <input id="staffEmail" type="email" placeholder="staff@hospital.example">
+    <label>Password</label>
+    <input id="staffPassword" type="password" placeholder="Enter password">
+    <div class="actions" style="margin-top:12px">
+      <button class="action" type="button" onclick="staffLogin()">Sign in</button>
+      <button class="action secondary" type="button" onclick="showStaffRegister()">Register account</button>
+    </div>
+    <div id="loginResult" style="margin-top:10px"></div>
+  </div>
+
+  <div id="authRegister" style="display:none">
+    <label>Staff name</label>
+    <input id="registerName" type="text" placeholder="Full name">
+    <label>Hospital</label>
+    <input id="registerHospital" type="text" placeholder="Hospital name">
+    <label>Hospital email</label>
+    <input id="registerEmail" type="email" placeholder="staff@hospital.example">
+    <label>Password</label>
+    <input id="registerPassword" type="password" placeholder="Create a password">
+    <div class="actions" style="margin-top:12px">
+      <button class="action" type="button" onclick="staffRegister()">Create account</button>
+      <button class="action secondary" type="button" onclick="showStaffLogin()">Back to sign in</button>
+    </div>
+    <div id="registerResult" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="staffWorkspace" style="display:none">
+  <div class="card">
+    <div class="row">
+      <div>
+        <span class="account-badge">STAFF ACCOUNT</span>
+        <h3 id="staffWelcome" style="margin:8px 0 2px">Hospital Staff</h3>
+        <p id="staffHospitalLabel" class="muted" style="margin:0">Hospital account</p>
+      </div>
+      <button class="action secondary" type="button" onclick="staffLogout()">Sign out</button>
+    </div>
+
+    <div class="verify-panel">
+      <h3>Hospital verification</h3>
+      <p class="muted" style="margin:0">
+        Verification is a demonstration workflow. In a production system, verification would require authorized documentation and review by the system administrator or participating health authority.
+      </p>
+      <div id="verificationStatus" style="margin-top:10px"></div>
+      <div class="actions" style="margin-top:10px">
+        <button class="action" type="button" onclick="requestHospitalVerification()">Request hospital verification</button>
+      </div>
+    </div>
+  </div>
+
+<div id="staffTools">
+  <div class="card">
+    <div class="row"><div><h2 style="margin:0">Hospital operations dashboard</h2><p class="staff-muted" style="margin:5px 0 0">Update the information that patients see in HealthALL.</p></div><span id="staffVerifiedBadge" class="staff-status status-unknown">Verification pending</span></div>
+    <div id="staffDashboard" class="staff-section"></div>
+  </div>
+</div>
+</div>
+</section>
+
+
+<section id="emergency" class="screen">
+<div class="card hero">
+<h2>Emergency contacts</h2>
+<p class="muted">For an immediate life-threatening emergency, call the Philippines' emergency number first. Hospital numbers below are provided for direct contact with listed facilities.</p>
+<a class="action" href="tel:911" style="display:inline-block;text-decoration:none">Call 911</a>
+</div>
+<div class="card">
+<h2 class="emergency-section-title">Nearby hospitals</h2>
+<p class="emergency-note">HealthALL-listed hospitals in the current local hospital directory. If location access is enabled, the list is ordered using the available distance information.</p>
+<div id="emergencyHospitalContacts"></div>
+</div>
+<div class="card">
+<h2 class="emergency-section-title">Major hospitals in the Philippines</h2>
+<p class="emergency-note">These are national reference hospitals. Their listed numbers are general hospital contact lines unless specifically identified otherwise. Call 911 first for a life-threatening emergency.</p>
+<div id="majorHospitalContacts"></div>
+</div>
+<div class="card warning">
+<h3>Emergency assistance</h3>
+<p>For a life-threatening emergency, call 911. This prototype does not claim that an ambulance has been dispatched.</p>
+<a class="action" href="tel:911" style="display:inline-block;text-decoration:none">Call 911 for emergency assistance</a>
+</div>
+</section>
+<section id="assistant" class="screen">
+<div class="card hero">
+<h2>AI Care Assistant (Prototype)</h2>
+<p class="muted">Tell me what you are feeling. I will help you decide the safest next step. This prototype provides preliminary safety and urgency guidance. It does not diagnose medical conditions or replace professional medical assessment.</p>
+
+<label><b>1. What are you feeling?</b></label>
+<textarea id="aiSymptoms" placeholder="Describe your symptoms in your own words. Example: I have a headache and feel dizzy..."></textarea>
+
+<div class="grid" style="margin-top:10px">
+<div>
+<label><b>2. How severe is it?</b></label>
+<select id="aiSeverity">
+<option value="mild">Mild</option>
+<option value="moderate">Moderate</option>
+<option value="severe">Severe</option>
+</select>
+</div>
+<div>
+<label><b>3. How long have you had it?</b></label>
+<select id="aiDuration">
+<option value="today">Today / less than 24 hours</option>
+<option value="days">1–3 days</option>
+<option value="week">More than 3 days</option>
+<option value="long">More than 1 week</option>
+</select>
+</div>
+</div>
+
+<button type="button" class="action" style="margin-top:12px" onclick="analyzeAI()">Get my next-step recommendation</button>
+</div>
+<div id="aiResult"></div>
+</section>
+</main>
+
+<footer>HealthALL V13.8 • AI provides general safety/triage guidance, not diagnosis • Hospital capacity information is only changed by the prototype staff update demo</footer>
+<div id="modal" class="modal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="modalClose" class="close modalCloseBtn" type="button" aria-label="Close hospital information">×</button><div id="modalBody"></div></div></div>
+
+<script>
+const hospitals=[
+ {id:1,name:"Mary Mediatrix Medical Center",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Hospital care","Emergency care"],address:"J.P. Laurel Highway, Mataas na Lupa, Lipa City, Batangas 4217",phones:["(043) 773-6800","0917-562-7185"],phoneLabels:["Landline","Mobile"],location:"J.P. Laurel Highway, Mataas na Lupa"},
+ {id:2,name:"Lipa Medix Medical Center",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Hospital care"],address:"J.P. Laurel Highway, Balintawak, Lipa City, Batangas 4217",phones:["(043) 756-1190","(043) 756-3008"],phoneLabels:["Landline","Landline"],location:"J.P. Laurel Highway, Balintawak"},
+ {id:3,name:"Metro Lipa Medical Center",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Hospital care"],address:"Brgy. Marawoy, Lipa City, Batangas",phones:["(043) 756-0549","(043) 312-2668","(043) 981-1996"],phoneLabels:["Landline","Landline","Landline"],location:"Brgy. Marawoy"},
+ {id:4,name:"N.L. Villa Memorial Medical Center",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Hospital care"],address:"Felix Manalo St., Lipa City, Batangas 4217",phones:["(043) 756-1217","(043) 756-4871","0917-778-7134"],phoneLabels:["Landline","Landline","Mobile"],location:"Felix Manalo St."},
+ {id:5,name:"Ospital ng Lipa",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Public hospital"],address:"Balintawak Road, Lipa City, Batangas",phones:["(043) 702-1805","(043) 702-9845","0917-149-9387"],phoneLabels:["Information","Emergency Room","Mobile"],location:"Balintawak Road"},
+ {id:6,name:"San Antonio Medical Center of Lipa",city:"Lipa City, Batangas",distance:null,status:"unknown",wait:"Not available",services:["Hospital care"],address:"C.M. Recto Ave., Lipa City, Batangas",phones:["(043) 756-2522"],phoneLabels:["Landline"],location:"C.M. Recto Ave."}
+]
+
+const defaultUpdates={};
+let updates={};
+try{updates=JSON.parse(localStorage.getItem("healthall_v8_updates")||"{}");}catch(e){updates={};}
+
+function effective(h){return updates[h.id]?{...h,...updates[h.id]}:h}
+function escapeHtml(value){
+ const div=document.createElement("div");
+ div.textContent=value==null?"":String(value);
+ return div.innerHTML;
+}
+function badge(s){
+  const cls=s==="accepting"?"green":s==="limited"?"yellow":s==="full"?"red":"";
+  const label=s==="accepting"?"ACCEPTING":s==="limited"?"LIMITED":s==="full"?"FULL / CAPACITY REACHED":"STATUS NOT UPDATED";
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+function renderHospitals(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const f=document.getElementById("filter")?.value||"all";
+ const list=hospitals.map(effective).filter(h=>(f==="all"||h.status===f)&&(!q||(h.name+" "+h.city+" "+h.services.join(" ")).toLowerCase().includes(q)));
+ document.getElementById("hospitalList").innerHTML=list.length?list.map(h=>`
+ <div class="card hospital">
+ <div class="row"><div><h3>${h.name}</h3><div class="muted">${h.distance==null?"Distance unavailable":"Approx. "+h.distance+" km from your location"}</div></div>${badge(h.status)}</div>
+ <div>${h.services.map(s=>`<span class="chip">${s}</span>`).join("")}</div>
+ <p><b>Estimated wait:</b> ${h.wait}</p>
+ <p class="muted">Hospital capacity and waiting times are not live in this prototype. Confirm directly with the hospital.</p>
+ <button type="button" class="action secondary hospital-info-btn" data-hospital-id="${h.id}" onclick="viewHospital(this.dataset.hospitalId); return false;">View hospital information</button>
+ </div>`).join(""):`<div class="card"><b>No matching hospitals.</b></div>`;
+}
+
+function viewHospital(id){
+  const raw=hospitals.find(x=>String(x.id)===String(id));
+  if(!raw)return false;
+  const h=effective(raw);
+  const modal=document.getElementById("modal");
+  const body=document.getElementById("modalBody");
+  if(!modal||!body)return false;
+  const esc=v=>{
+    const d=document.createElement("div"); d.textContent=v==null?"":String(v); return d.innerHTML;
+  };
+  const phones=Array.isArray(h.phones)?h.phones:[];
+  const labels=Array.isArray(h.phoneLabels)?h.phoneLabels:[];
+  const services=Array.isArray(h.services)?h.services:[];
+  const contacts=phones.length?phones.map((n,i)=>{
+    const digits=String(n).replace(/[^0-9+]/g,"");
+    return `<div class="phone-row"><span><b>${esc(labels[i]||"Hospital hotline")}</b><br>${esc(n)}</span><a class="action call" href="tel:${digits}">Call</a></div>`;
+  }).join(""):"<p class='muted'>No demo hotline number is listed.</p>";
+  const status=h.status==="accepting"?"ACCEPTING":h.status==="limited"?"LIMITED":h.status==="full"?"FULL / CAPACITY REACHED":"STATUS NOT UPDATED";
+  const cls=h.status==="accepting"?"green":h.status==="limited"?"yellow":h.status==="full"?"red":"";
+  const distance=h.distance==null?"Distance unavailable":esc(h.distance)+" km";
+  body.innerHTML=`
+    <h2 id="modalTitle" style="padding-right:42px">${esc(h.name)}</h2>
+    <span class="badge ${cls}">${status}</span>
+    <p class="muted">${esc(h.address||"Address not listed")}<br>Distance: ${distance}</p>
+    <p class="muted small">Last updated: ${esc(h.lastUpdated||"Not updated yet")}</p>
+    <h3>Services</h3>
+    <div>${services.length?services.map(s=>`<span class="chip">${esc(s)}</span>`).join(""):"<span class='muted'>Not listed</span>"}</div>
+    <h3>Hospital contact</h3>
+    <div class="card contact-card"><div class="phone-list">${contacts}</div></div>
+    <p><b>Estimated wait:</b> ${esc(h.wait||"Not available")}</p>
+    <div class="warning">Hospital capacity and waiting times are not live in this prototype. Confirm directly with the hospital.</div>
+    <div style="margin-top:13px"><button type="button" class="action maps" data-directions-id="${esc(h.id)}">Directions in Google Maps</button></div>`;
+  modal.classList.add("show");
+  modal.style.display="flex";
+  modal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  return true;
+}
+
+function directions(value){
+  let name=value;
+  const h=hospitals.find(x=>String(x.id)===String(value));
+  if(h)name=h.name;
+  const loc=healthallUserLocation;
+  const origin=loc ? (loc.latitude+","+loc.longitude) : "";
+  const url="https://www.google.com/maps/dir/?api=1&origin="+
+    encodeURIComponent(origin)+
+    "&destination="+encodeURIComponent(name)+
+    "&travelmode=driving";
+  window.open(url,"_blank","noopener,noreferrer");
+}
+
+function findNearby(){
+ const loc=window.healthallUserLocation;
+ if(loc && typeof window.healthallMyLocation==="function"){ window.healthallMyLocation(); return; }
+ document.getElementById("locationMsg").innerHTML="📍 Tap <b>Use my real location</b> to find hospitals around your current position. No fixed test location is used.";
+ 
+const emergencyEl=document.getElementById("emergencyHospitalContacts");
+if(emergencyEl) emergencyEl.addEventListener("click",e=>{
+ const b=e.target.closest(".callHospital");
+ if(b) callNumber(b.dataset.number);
+});
+
+
+function closeModal(){
+ const modal=document.getElementById("modal");
+ if(!modal)return;
+ modal.classList.remove("show");
+ modal.setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+ document.body.classList.remove("modal-open");
+}
+function bindModalControls(){
+ const modal=document.getElementById("modal");
+ const close=document.getElementById("modalClose");
+ if(!modal||!close)return;
+ // Replace the close button with a fresh node to eliminate stale/duplicate handlers.
+ const fresh=close.cloneNode(true);
+ close.replaceWith(fresh);
+ fresh.addEventListener("click",function(e){
+   e.preventDefault();
+   e.stopPropagation();
+   closeModal();
+ });
+ modal.addEventListener("click",function(e){
+   if(e.target===modal) closeModal();
+ });
+ document.addEventListener("keydown",function(e){
+   if(e.key==="Escape" && modal.classList.contains("show")){
+     e.preventDefault();
+     closeModal();
+   }
+ });
+}
+
+renderHospitals();
+}
+function showLocation(){ if(typeof window.healthallMyLocation==="function") window.healthallMyLocation(); }
+
+function callNumber(raw){
+ const n=(raw||"").replace(/[^\d+]/g,"");
+ if(n) window.location.href="tel:"+n;
+}
+const majorHospitals=[
+ {name:"UP-Philippine General Hospital",city:"Manila",address:"Taft Avenue, Ermita, Manila",phones:["+63 2 8554 8400"],label:"Hospital operator"},
+ {name:"East Avenue Medical Center",city:"Quezon City",address:"East Avenue, Diliman, Quezon City",phones:["+63 2 8928 0611"],label:"Hospital trunkline"},
+ {name:"Philippine Heart Center",city:"Quezon City",address:"East Avenue, Diliman, Quezon City",phones:["+63 2 8925 2401"],label:"Hospital trunkline"},
+ {name:"National Kidney and Transplant Institute",city:"Quezon City",address:"East Avenue, Diliman, Quezon City",phones:["+63 2 8981 0300"],label:"Hospital trunkline"},
+ {name:"Lung Center of the Philippines",city:"Quezon City",address:"Quezon Avenue, Quezon City",phones:["+63 2 8942 6101"],label:"Hospital trunkline"},
+ {name:"Jose R. Reyes Memorial Medical Center",city:"Manila",address:"San Lazaro Compound, Rizal Avenue, Sta. Cruz, Manila",phones:["+63 2 8711 9491","+63 2 8732 1071"],label:"Hospital trunkline"}
+];
+
+function renderEmergencyContacts(){
+ const el=document.getElementById("emergencyHospitalContacts");
+ if(!el)return;
+ el.innerHTML=hospitals.map(h=>{
+   const x=effective(h);
+   const nums=x.phones||[];
+   const labels=x.phoneLabels||nums.map(()=> "Contact");
+   return `<div class="card hospital">
+     <div class="row"><div><h3>${escapeHtml(x.name)}</h3><div class="muted">${escapeHtml(x.location||x.address||"Lipa City, Batangas")}</div></div>${badge(x.status)}</div>
+     <div style="display:grid;gap:8px;margin-top:10px">
+       ${nums.map((n,i)=>`<button type="button" class="action secondary callHospital" data-number="${escapeHtml(n)}">${escapeHtml(labels[i]||"Call")} — ${escapeHtml(n)}</button>`).join("")}
+     </div>
+   </div>`;
+ }).join("");
+}
+function renderMajorHospitalContacts(){
+ const el=document.getElementById("majorHospitalContacts");
+ if(!el)return;
+ el.innerHTML=majorHospitals.map(h=>`<div class="emergency-card">
+   <h3>${escapeHtml(h.name)}</h3>
+   <div class="emergency-meta">${escapeHtml(h.address)}<br>${escapeHtml(h.label)}</div>
+   ${h.phones.map(n=>`<button type="button" class="action secondary emergency-call callHospital" data-number="${escapeHtml(n)}">Call ${escapeHtml(n)}</button>`).join("")}
+ </div>`).join("");
+}
+
+function openScreen(id){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.screen===id));
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));
+ if(id==="patient")renderHospitals();
+ if(id==="emergency"){renderEmergencyContacts();renderMajorHospitalContacts();}
+ if(id==="staff")renderStaff();
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>openScreen(b.dataset.screen));
+
+function hospitalForStaff(){
+ const a=getStaffAccount(); if(!a)return hospitals[0];
+ const exact=hospitals.find(h=>h.name.toLowerCase()===String(a.hospital||'').trim().toLowerCase());
+ return exact||hospitals[0];
+}
+function statusLabel(status){return status==='accepting'?'Accepting patients':status==='limited'?'Limited availability':status==='full'?'Full / not accepting':'Not reported'}
+function statusClass(status){return status==='accepting'?'status-accepting':status==='limited'?'status-limited':status==='full'?'status-full':'status-unknown'}
+function staffHistory(id){try{return JSON.parse(localStorage.getItem('healthall_v13_6_history_'+id)||'[]')}catch(e){return []}}
+function saveStaffHistory(id,entry){const h=staffHistory(id);h.unshift(entry);localStorage.setItem('healthall_v13_6_history_'+id,JSON.stringify(h.slice(0,8)))}
+function renderStaffDashboard(){
+ const root=document.getElementById('staffDashboard'); if(!root)return;
+ const a=getStaffAccount(); const base=hospitalForStaff(); const h=effective(base); const verified=a&&a.verified;
+ const history=staffHistory(base.id);
+ const last=history[0];
+ const badge=document.getElementById('staffVerifiedBadge');
+ if(badge){badge.className='staff-status '+(verified?'status-accepting':'status-unknown');badge.textContent=verified?'Verified hospital staff':'Verification pending';}
+ root.innerHTML=`
+ <div class="staff-grid">
+  <div class="staff-kpi"><div class="staff-note">Current status</div><div class="value"><span class="staff-status ${statusClass(h.status)}">${statusLabel(h.status)}</span></div></div>
+  <div class="staff-kpi"><div class="staff-note">Estimated waiting time</div><div class="value">${h.wait||'Not available'}</div></div>
+  <div class="staff-kpi"><div class="staff-note">Last staff update</div><div class="value" style="font-size:16px">${last?new Date(last.time).toLocaleString():'No update yet'}</div></div>
+  <div class="staff-kpi"><div class="staff-note">Published services</div><div class="value">${(h.services||[]).length}</div></div>
+ </div>
+ <div class="staff-section card" style="margin-bottom:0">
+  <h3>Update hospital status</h3>
+  ${!verified?'<div class="staff-alert"><b>Publishing is locked until verification.</b><br>Request hospital verification above. The approval control is a demonstration-only workflow.</div>':''}
+  <div class="grid" style="margin-top:10px">
+   <div><label>Status</label><select id="v136Status" ${verified?'':'disabled'}><option value="accepting" ${h.status==='accepting'?'selected':''}>Accepting patients</option><option value="limited" ${h.status==='limited'?'selected':''}>Limited availability</option><option value="full" ${h.status==='full'?'selected':''}>Full / not accepting</option></select></div>
+   <div><label>Estimated waiting time</label><input id="v136Wait" value="${h.wait||''}" placeholder="Example: 30 minutes" ${verified?'':'disabled'}></div>
+   <div><label>Emergency department condition</label><select id="v136ER" ${verified?'':'disabled'}><option ${h.erCondition==='Normal'?'selected':''}>Normal</option><option ${h.erCondition==='Busy'?'selected':''}>Busy</option><option ${h.erCondition==='High demand'?'selected':''}>High demand</option><option ${h.erCondition==='Temporarily restricted'?'selected':''}>Temporarily restricted</option></select></div>
+   <div><label>Available capacity note</label><input id="v136Capacity" value="${h.capacityNote||''}" placeholder="Example: Limited bed capacity" ${verified?'':'disabled'}></div>
+  </div>
+  <label style="display:block;margin-top:10px">Available services</label><input id="v136Services" value="${(h.services||[]).join(', ')}" placeholder="Separate services with commas" ${verified?'':'disabled'}>
+  <label style="display:block;margin-top:10px">Operational alert</label><textarea id="v136Alert" style="min-height:80px" placeholder="Optional message patients should see" ${verified?'':'disabled'}>${h.alert||''}</textarea>
+  <div class="staff-actions" style="margin-top:10px"><button class="action" type="button" onclick="publishStaffUpdate()" ${verified?'':'disabled'}>Publish update</button><button class="action secondary" type="button" onclick="clearStaffAlert()" ${verified?'':'disabled'}>Clear alert</button></div>
+  <div class="staff-note" style="margin-top:8px">This prototype stores updates locally on this device. It does not publish to a real hospital information system.</div>
+ </div>
+ <div class="staff-section card" style="margin-bottom:0"><h3>Patient-facing preview</h3><div class="staff-preview"><div class="row"><div><b>${base.name}</b><div class="staff-muted">${base.address}</div></div><span class="staff-status ${statusClass(h.status)}">${statusLabel(h.status)}</span></div><p><b>Wait:</b> ${h.wait||'Not available'} &nbsp; <b>ER:</b> ${h.erCondition||'Not reported'}</p><p><b>Services:</b> ${(h.services||[]).join(', ')||'Not reported'}</p>${h.alert?`<div class="staff-alert"><b>Hospital alert:</b><br>${h.alert}</div>`:''}<div class="staff-note" style="margin-top:8px">Last updated: ${last?new Date(last.time).toLocaleString():'Not yet updated'}</div></div></div>
+ <div class="staff-section card" style="margin-bottom:0"><h3>Recent update history</h3>${history.length?`<table class="staff-table"><thead><tr><th>Time</th><th>Status</th><th>Wait</th><th>ER</th></tr></thead><tbody>${history.slice(0,6).map(x=>`<tr><td>${new Date(x.time).toLocaleString()}</td><td>${statusLabel(x.status)}</td><td>${x.wait||'Not available'}</td><td>${x.erCondition||'Not reported'}</td></tr>`).join('')}</tbody></table>`:'<p class="staff-muted">No updates have been published from this demonstration account.</p>'}</div>`;
+}
+function publishStaffUpdate(){
+ const a=getStaffAccount(); if(!a||!a.verified){alert('Hospital verification is required before publishing a status update in this prototype.');return;}
+ const base=hospitalForStaff();
+ updates[base.id]={...(updates[base.id]||{}),status:document.getElementById('v136Status').value,wait:document.getElementById('v136Wait').value.trim()||'Not available',services:document.getElementById('v136Services').value.split(',').map(x=>x.trim()).filter(Boolean),erCondition:document.getElementById('v136ER').value,capacityNote:document.getElementById('v136Capacity').value.trim(),alert:document.getElementById('v136Alert').value.trim(),updatedAt:new Date().toISOString(),updatedBy:a.name};
+ localStorage.setItem('healthall_v8_updates',JSON.stringify(updates));
+ saveStaffHistory(base.id,{time:new Date().toISOString(),status:updates[base.id].status,wait:updates[base.id].wait,erCondition:updates[base.id].erCondition});
+ renderHospitals();renderStaffDashboard();
+}
+function clearStaffAlert(){const el=document.getElementById('v136Alert');if(el)el.value='';publishStaffUpdate()}
+function renderStaff(){renderStaffDashboard()}
+function analyzeAI(){
+ const text=(document.getElementById("aiSymptoms").value||"").trim();
+ const lower=text.toLowerCase();
+ const severity=document.getElementById("aiSeverity").value;
+ const duration=document.getElementById("aiDuration").value;
+
+ if(!text){
+   document.getElementById("aiResult").innerHTML=`
+   <div class="card warning">
+    <h3>Tell me a little more.</h3>
+    <p>I’m here to help you figure out what the safest next step is. In your own words, tell me what you’re feeling — for example, “I have a fever and I feel dizzy.”</p>
+   </div>`;
+   return;
+ }
+
+ const emergency=[
+  "chest pain","chest pressure","difficulty breathing","shortness of breath",
+  "can't breathe","cannot breathe","severe bleeding","unconscious","passed out",
+  "fainted","fainting","seizure","stroke","face drooping","slurred speech",
+  "one side weak","one side numb","sudden confusion","sudden vision loss",
+  "blue lips","severe allergic","swollen tongue","swollen throat",
+  "vomiting blood","coughing blood","severe abdominal pain"
+ ];
+ const urgent=emergency.some(x=>lower.includes(x));
+ const stroke=lower.includes("face drooping")||lower.includes("slurred speech")||
+              lower.includes("one side weak")||lower.includes("one side numb");
+
+ let level="green", title="Monitor for now";
+ let response="From what you've told me, I don't see an obvious emergency warning sign. That doesn't mean I know what's causing it — I don't. For now, keep an eye on how you're feeling.";
+ let actions=[
+  "Keep monitoring your symptoms.",
+  "If they become severe, suddenly worsen, or a new warning sign appears, get medical help.",
+  "If you're worried or the symptoms don't improve, consider speaking with a healthcare professional."
+ ];
+
+ if(stroke){
+   level="red";
+   title="Please get urgent medical care now";
+   response="I’m concerned by what you described because sudden facial drooping, one-sided weakness or numbness, or trouble speaking can be emergency warning signs. I can't tell you whether this is a stroke, but this is not something I would recommend waiting on.";
+   actions=[
+    "Seek emergency medical care now.",
+    "If the symptoms are severe or getting worse, use your local emergency service.",
+    "Don't wait for this chat to determine the cause."
+   ];
+ }else if(urgent){
+   level="red";
+   title="Please get urgent medical care now";
+   response="What you described includes a warning sign that can sometimes be associated with a serious medical problem. I can't diagnose you here, but I don't think it's safest to manage this only at home.";
+   actions=[
+    "Get urgent medical attention now.",
+    "If the situation is severe or rapidly worsening, use your local emergency service.",
+    "If you're able to travel safely, choose an appropriate emergency department nearby."
+   ];
+ }else if(severity==="severe" || duration==="long"){
+   level="orange";
+   title="🟠 I think you should get medical advice soon";
+   response="Because you've described the symptoms as severe or they've been going on for more than a week, I'd rather you have a healthcare professional assess you. I can't determine the cause from a chat.";
+   actions=[
+    "Arrange a medical consultation soon.",
+    "If you need an in-person assessment, you can choose a nearby hospital below.",
+    "If the symptoms suddenly become severe or an emergency warning sign appears, seek urgent care."
+   ];
+ }else if(
+   /fever|vomit|vomiting|diarrhea|headache|dizz|cough|pain|sore throat|cold|nausea|body ache|stomach ache/.test(lower)
+ ){
+   level="yellow";
+   title="Monitor it, and consider medical advice";
+   response="These symptoms can happen for many different reasons, and I can't safely tell you the cause from a chat. If you're otherwise stable, you can monitor how you're feeling and consider medical advice if it persists or gets worse.";
+   actions=[
+    "Keep track of whether the symptoms are improving or worsening.",
+    "Rest and take reasonable supportive measures that are appropriate for you.",
+    "Consider a clinic or doctor if the symptoms persist or interfere with your normal activities.",
+    "Get urgent help if you develop a serious warning sign."
+   ];
+ }
+
+ const nearest=effective(hospitals[0]);
+ const levelClass=level==="red"||level==="orange"?"warning":level==="yellow"?"":"success";
+
+ document.getElementById("aiResult").innerHTML=`
+ <div class="card ${levelClass}">
+   <div class="small">Based on what you told me</div>
+   <h2>${title}</h2>
+   <p>${response}</p>
+   <h3>What I'd suggest doing next</h3>
+   <ul>${actions.map(a=>`<li>${a}</li>`).join("")}</ul>
+
+   <div class="card" style="margin:14px 0 0;background:#f8fafc">
+     <b>If you want an in-person assessment</b>
+     <p class="muted">The nearest HealthALL-listed hospital is <b>${nearest.name}</b>, approximately ${nearest.distance} km from your current location.</p>
+     <button class="action secondary" type="button" onclick="viewHospital(${nearest.id})">View hospital information</button>
+   </div>
+
+   <p class="small" style="margin-top:12px"><b>Important:</b> I'm giving general safety and care-navigation guidance, not a diagnosis. If you think you may be having an emergency, seek professional help rather than relying on this assistant.</p>
+ </div>`;
+}
+
+renderHospitals();
+renderEmergencyContacts();
+renderMajorHospitalContacts();
+</script>
+
+
+<script>
+/* HealthALL V13.8 interaction hardening: hospital-info open/close and Directions remain isolated from other UI handlers. */
+(function(){
+  window.openHospitalInformation = function(id){
+    if(typeof window.viewHospital === "function") return window.viewHospital(id);
+    return false;
+  };
+  window.closeHospitalInformation = function(){
+    var modal=document.getElementById("modal");
+    if(!modal)return;
+    modal.classList.remove("show");
+    modal.style.display="none";
+    modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow="";
+    document.body.classList.remove("modal-open");
+  };
+  document.addEventListener("click",function(e){
+    var close=e.target.closest && e.target.closest("#modalClose, #modal .close, #modal .modalCloseBtn");
+    if(close){e.preventDefault();e.stopImmediatePropagation();window.closeHospitalInformation();return;}
+  },true);
+})();
+</script>
+<script>
+
+document.addEventListener("click",function(event){
+  const info=event.target.closest(".hospital-info-btn");
+  if(info){
+    event.preventDefault();
+    event.stopPropagation();
+    viewHospital(info.getAttribute("data-hospital-id"));
+    return;
+  }
+  const dir=event.target.closest("[data-directions-id]");
+  if(dir){
+    event.preventDefault();
+    directions(dir.getAttribute("data-directions-id"));
+  }
+},true);
+
+/* Hospital information exit-button compatibility fix */
+(function () {
+  function closeHospitalInfo() {
+    var modal = document.getElementById("modal");
+    if (!modal) return;
+    modal.classList.remove("show");
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("#modal .close, #modal .modalCloseBtn");
+    if (button) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeHospitalInfo();
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      var modal = document.getElementById("modal");
+      if (modal && modal.classList.contains("show")) {
+        closeHospitalInfo();
+      }
+    }
+  });
+})();
+
+const staffDemoKey="healthall_staff_demo_account";
+const staffVerificationKey="healthall_hospital_verification";
+
+function getStaffAccount(){
+  try{return JSON.parse(localStorage.getItem(staffDemoKey)||"null")}catch(e){return null}
+}
+function saveStaffAccount(a){localStorage.setItem(staffDemoKey,JSON.stringify(a))}
+function showStaffRegister(){
+  document.getElementById("authLogin").style.display="none";
+  document.getElementById("authRegister").style.display="block";
+  document.getElementById("loginResult").innerHTML="";
+}
+function showStaffLogin(){
+  document.getElementById("authRegister").style.display="none";
+  document.getElementById("authLogin").style.display="block";
+  document.getElementById("registerResult").innerHTML="";
+}
+function staffRegister(){
+  const name=document.getElementById("registerName").value.trim();
+  const hospital=document.getElementById("registerHospital").value.trim();
+  const email=document.getElementById("registerEmail").value.trim();
+  const password=document.getElementById("registerPassword").value;
+  if(!name||!hospital||!email||!password){
+    document.getElementById("registerResult").innerHTML='<div class="danger">Please complete all account fields.</div>';return;
+  }
+  saveStaffAccount({name,hospital,email,password,verified:false,verification:"not_requested"});
+  document.getElementById("registerResult").innerHTML='<div class="success">Account created for this demonstration. Please sign in.</div>';
+  setTimeout(showStaffLogin,500);
+}
+function staffLogin(){
+  const a=getStaffAccount();
+  const email=document.getElementById("staffEmail").value.trim();
+  const password=document.getElementById("staffPassword").value;
+  if(!a){
+    document.getElementById("loginResult").innerHTML='<div class="danger">No staff account exists in this demonstration. Register an account first.</div>';return;
+  }
+  if(email!==a.email||password!==a.password){
+    document.getElementById("loginResult").innerHTML='<div class="danger">Email or password does not match the demonstration account.</div>';return;
+  }
+  sessionStorage.setItem("healthall_staff_logged_in","1");
+  showStaffWorkspace(a);
+}
+function showStaffWorkspace(a){
+  document.getElementById("staffAuth").style.display="none";
+  document.getElementById("staffWorkspace").style.display="block";
+  const tools=document.getElementById("staffTools"); if(tools) tools.style.display="block";
+  document.getElementById("staffWelcome").textContent=a.name;
+  document.getElementById("staffHospitalLabel").textContent=a.hospital+" · Staff account";
+  renderVerification(a);
+  renderStaffDashboard();
+}
+function staffLogout(){
+  sessionStorage.removeItem("healthall_staff_logged_in");
+  document.getElementById("staffWorkspace").style.display="none";
+  document.getElementById("staffAuth").style.display="block";
+  showStaffLogin();
+}
+function requestHospitalVerification(){
+  const a=getStaffAccount(); if(!a)return;
+  a.verification="pending";
+  saveStaffAccount(a);
+  renderVerification(a);
+}
+function approveHospitalVerification(){
+  const a=getStaffAccount(); if(!a)return;
+  a.verified=true;a.verification="verified";saveStaffAccount(a);renderVerification(a);
+}
+function renderVerification(a){
+  const el=document.getElementById("verificationStatus"); if(!el)return;
+  if(a.verification==="verified"){
+    el.innerHTML='<div class="success"><b>Hospital verified for this demonstration.</b><br>The account may publish status updates within the prototype.</div>';
+  }else if(a.verification==="pending"){
+    el.innerHTML='<div class="notice"><b>Verification requested.</b><br>A demonstration administrator must review this hospital before it is marked verified.</div><div class="actions" style="margin-top:8px"><button class="action secondary" type="button" onclick="approveHospitalVerification()">Demo administrator: approve verification</button></div>';
+  }else{
+    el.innerHTML='<div class="notice"><b>Hospital not yet verified.</b><br>Request verification before publishing hospital status updates.</div>';
+  }
+}
+function initStaffAuth(){
+  const a=getStaffAccount();
+  const logged=sessionStorage.getItem("healthall_staff_logged_in")==="1";
+  if(a&&logged)showStaffWorkspace(a);
+}
+setTimeout(initStaffAuth,0);
+
+
+(function(){
+  var userLocation=null;
+  window.healthallUserLocation=null;
+
+  function setMessage(html){
+    var el=document.getElementById("locationMsg");
+    if(el) el.innerHTML=html;
+  }
+  function escapeText(v){
+    return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function reverseGeocode(lat,lon){
+    var url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
+      encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)+"&zoom=18&addressdetails=1";
+    return fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){
+      if(!r.ok) throw new Error("Reverse geocoding failed");
+      return r.json();
+    });
+  }
+  function discoverHospitals(lat,lon){
+    var q='[out:json][timeout:20];(nwr["amenity"="hospital"](around:15000,'+
+      lat+','+lon+');nwr["healthcare"="hospital"](around:15000,'+lat+','+lon+'););out center tags;';
+    var url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q);
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error("Nearby hospital search failed");
+      return r.json();
+    }).then(function(data){
+      return (data.elements||[]).map(function(e){
+        var lat2=e.lat!=null?e.lat:e.center&&e.center.lat;
+        var lon2=e.lon!=null?e.lon:e.center&&e.center.lon;
+        var t=e.tags||{};
+        if(lat2==null||lon2==null||!t.name)return null;
+        return {
+          id:"osm-"+e.type+"-"+e.id,
+          name:t.name,
+          address:[t["addr:housenumber"],t["addr:street"],t["addr:city"],t["addr:province"]].filter(Boolean).join(", "),
+          lat:Number(lat2),lon:Number(lon2),
+          status:"notverified",lastUpdated:"Not verified by hospital staff",
+          services: t["healthcare:speciality"] ? [t["healthcare:speciality"]] : [],
+          phones: t.phone ? [t.phone] : (t["contact:phone"]?[t["contact:phone"]]:[]),
+          wait:"Not available",
+          distance:healthallDistanceKm(lat,lon,Number(lat2),Number(lon2))
+        };
+      }).filter(Boolean).sort(function(a,b){return a.distance-b.distance;}).slice(0,20);
+    });
+  }
+  function mergeHospitals(found){
+    if(!found.length)return;
+    // Keep HealthALL's locally configured information when a discovered hospital matches by name.
+    found=found.map(function(x){
+      var existing=(typeof hospitals!=="undefined"&&Array.isArray(hospitals))?
+        hospitals.find(function(h){return String(h.name).toLowerCase()===String(x.name).toLowerCase();}):null;
+      return existing?Object.assign({},existing,{lat:x.lat,lon:x.lon,distance:x.distance}):x;
+    });
+    window.hospitals=found;
+  }
+  function updateLocationUI(lat,lon,accuracy,place){
+    var label=place||"Current location";
+    var updated=document.getElementById("locationUpdated");
+    var details=document.getElementById("locationDetails");
+    if(updated){
+      updated.style.display="block";
+      updated.textContent="📍 Location updated: "+label;
+    }
+    if(details){
+      details.style.display="block";
+      details.textContent="Updated just now • GPS accuracy: "+(accuracy?Math.round(accuracy)+" m":"unavailable");
+    }
+    setMessage("<b>Your current location is active.</b> Nearby hospitals are being searched around your real GPS position.");
+  }
+  window.healthallMyLocation=function(){
+    var msg=document.getElementById("healthallLocationMessage");
+    if(msg)msg.textContent="Requesting your real device location…";
+    if(!navigator.geolocation){
+      if(msg)msg.textContent="Location is not supported by this browser.";
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=pos.coords.accuracy;
+      userLocation={latitude:lat,longitude:lon,accuracy:accuracy,timestamp:Date.now()};
+      window.healthallUserLocation=userLocation;
+      updateLocationUI(lat,lon,accuracy,"Current location");
+      if(msg)msg.textContent="Real location received. Finding hospitals near you…";
+      Promise.all([
+        reverseGeocode(lat,lon).catch(function(){return null;}),
+        discoverHospitals(lat,lon).catch(function(){return [] ;})
+      ]).then(function(results){
+        var geo=results[0],found=results[1];
+        var a=geo&&geo.address||{};
+        var label=a.neighbourhood||a.suburb||a.quarter||a.village||a.town||a.city||a.municipality||a.county||"Current location";
+        updateLocationUI(lat,lon,accuracy,label);
+        if(found.length){
+          mergeHospitals(found);
+          if(typeof renderHospitals==="function")renderHospitals();
+          setMessage("<b>Location updated.</b> Found "+found.length+" nearby hospitals around <b>"+escapeText(label)+"</b>.");
+          if(msg)msg.textContent="Nearby hospitals updated using your real location.";
+        }else{
+          if(msg)msg.textContent="No nearby hospitals were returned by the map search. Try refreshing your location.";
+          setMessage("<b>Location updated.</b> No nearby hospitals were returned by the map search.");
+        }
+      });
+    },function(err){
+      if(msg)msg.textContent=err.code===1?
+        "Location permission was not granted. Allow location access and try again.":
+        "Unable to determine your location. Please try again.";
+      setMessage("📍 HealthALL needs your real device location to search for nearby hospitals.");
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  };
+  window.showLocation=function(){
+    healthallMyLocation();
+  };
+})();
+
+(function(){
+function pHospital(id){
+ if(typeof hospitals==="undefined"||!Array.isArray(hospitals))return null;
+ return hospitals.find(function(h){return String(h.id)===String(id)})||null;
+}
+window.patientViewHospitalInfo=function(id){
+ var h=pHospital(id); if(!h)return;
+ var s=h.status==="accepting"?"ACCEPTING":h.status==="limited"?"LIMITED":h.status==="full"?"FULL / CAPACITY REACHED":"STATUS NOT UPDATED";
+ var c=h.status==="accepting"?"green":h.status==="limited"?"yellow":h.status==="full"?"red":"";
+ var services=Array.isArray(h.services)&&h.services.length?h.services.map(function(x){return '<span class="service">'+x+'</span>'}).join(" "):'<span class="muted">Not listed</span>';
+ var phones=Array.isArray(h.phones)?h.phones:[];
+ var labels=Array.isArray(h.phoneLabels)?h.phoneLabels:[];
+ var contacts=phones.length?phones.map(function(p,i){
+   var d=String(p).replace(/[^0-9+]/g,"");
+   return '<div class="phone-row"><span><b>'+(labels[i]||"Hospital hotline")+'</b><br>'+p+'</span><a class="action call" href="tel:'+d+'">Call</a></div>';
+ }).join(""):'<p class="muted">No demo hotline number is listed.</p>';
+ var dist=h.distance!=null?h.distance+" km":"Not available — tap My location first";
+ document.getElementById("patientHospitalInfoTitle").textContent=h.name;
+ document.getElementById("patientHospitalInfoBody").innerHTML=
+ '<div class="notice"><b>Hospital status</b><br><span class="badge '+c+'">'+s+'</span><br><span class="muted" style="font-size:11px">Last updated: '+(h.lastUpdated||"Not updated yet")+'</span></div>'+
+ '<div class="card contact-card"><p><b>Address</b><br>'+(h.address||"Address not listed")+'</p>'+
+ '<p><b>Distance from your location</b><br>'+dist+'</p><p><b>Services</b><br>'+services+'</p>'+
+ '<h3 style="color:var(--green-deep);margin:14px 0 7px">Hospital contact</h3>'+
+ '<div class="phone-list">'+contacts+'</div><div class="actions" style="margin-top:14px">'+
+ '<button class="action" type="button" onclick="patientOpenGoogleMaps('+JSON.stringify(String(h.id))+')">Directions</button></div></div>';
+ document.getElementById("patientHospitalInfoModal").style.display="flex";
+ document.body.style.overflow="hidden";
+};
+window.patientCloseHospitalInfo=function(){
+ var m=document.getElementById("patientHospitalInfoModal");if(m)m.style.display="none";
+ document.body.style.overflow="";
+};
+window.patientOpenGoogleMaps=function(id){
+ var h=pHospital(id);if(!h)return;
+ var dest=h.name+", "+(h.address||"Lipa City, Batangas");
+ window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest),"_blank","noopener,noreferrer");
+};
+})();
+
+// V13.2: request real device location after the page is ready.
+document.addEventListener("DOMContentLoaded",function(){
+  setTimeout(function(){
+    if(typeof window.healthallMyLocation==="function") window.healthallMyLocation();
+  },700);
+});
+</script>
+
+
+<div id="healthallInfoModal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(11,53,38,.42);align-items:center;justify-content:center;padding:18px">
+  <div style="background:#fff;width:min(680px,100%);max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px rgba(10,50,35,.20);padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h2 id="healthallInfoTitle" style="margin:0;color:var(--green-deep)">Hospital information</h2>
+      <button class="close" type="button" onclick="healthallCloseHospitalInfo()">Close</button>
+    </div>
+    <div id="healthallInfoBody" style="margin-top:14px"></div>
+  </div>
+</div>
+
+
+<div id="patientHospitalInfoModal" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(11,53,38,.48);align-items:center;justify-content:center;padding:18px">
+<div style="background:#fff;width:min(700px,100%);max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px rgba(10,50,35,.22);padding:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<h2 id="patientHospitalInfoTitle" style="margin:0;color:var(--green-deep)">Hospital information</h2>
+<button class="close" type="button" onclick="patientCloseHospitalInfo()">Close</button>
+</div>
+<div id="patientHospitalInfoBody" style="margin-top:14px"></div>
+</div></div>
+</body>
+</html>
